@@ -1,11 +1,37 @@
 import pandas as pd
 import numpy as np
+from pathlib import Path
 from sklearn.metrics.pairwise import cosine_similarity
+import zipfile
+import urllib.request
 
 
 # Load datasets
-movies = pd.read_csv("dataset/movies.csv")
-ratings = pd.read_csv("dataset/ratings.csv")
+BASE_DIR = Path(__file__).resolve().parent
+
+BASE_DIR = Path(__file__).resolve().parent
+DATASET_DIR = BASE_DIR / "dataset"
+
+DATASET_DIR.mkdir(exist_ok=True)
+
+zip_path = DATASET_DIR / "ml-latest-small.zip"
+
+if not (DATASET_DIR / "movies.csv").exists():
+    url = "https://files.grouplens.org/datasets/movielens/ml-latest-small.zip"
+
+    urllib.request.urlretrieve(url, zip_path)
+
+    with zipfile.ZipFile(zip_path, "r") as zip_ref:
+        zip_ref.extractall(DATASET_DIR)
+
+    extracted_folder = DATASET_DIR / "ml-latest-small"
+
+    movies = pd.read_csv(extracted_folder / "movies.csv")
+    ratings = pd.read_csv(extracted_folder / "ratings.csv")
+
+else:
+    movies = pd.read_csv(DATASET_DIR / "movies.csv")
+    ratings = pd.read_csv(DATASET_DIR / "ratings.csv")
 
 # Remove missing and duplicate records
 movies = movies.dropna().drop_duplicates()
